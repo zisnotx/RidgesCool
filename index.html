@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Tool Web App</title>
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #252525;
+            --accent: #4CAF50;
+            --accent-hover: #45a049;
+            --text-primary: #E0E0E0;
+            --text-secondary: #A0A0A0;
+            --border: #333333;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        /* ===== RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background-color: var(--bg-secondary);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .header-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .header-nav a:hover {
+            color: var(--accent);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 1rem 0;
+            transition: var(--transition);
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            width: 60px;
+        }
+
+        .sidebar-header {
+            padding: 0 1rem 1rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            margin: 0.25rem 0;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-tertiary);
+            border-left-color: var(--accent);
+        }
+
+        .nav-item.active {
+            background-color: var(--bg-tertiary);
+            border-left-color: var(--accent);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 1rem;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-text {
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        /* ===== WORKSPACE ===== */
+        .workspace {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+        }
+
+        .module {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .module.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .module-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .module-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px var(--shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 12px var(--shadow);
+            border-color: var(--accent);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background-color: var(--bg-secondary);
+            padding: 1rem 2rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ===== CALCULATOR ===== */
+        .calculator-container {
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .calc-display {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: right;
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            min-height: 60px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calc-btn {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calc-btn:hover {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .calc-btn.operator {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .calc-btn.operator:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .calc-btn.wide {
+            grid-column: span 2;
+        }
+
+        /* ===== GRAPH PLOTTER ===== */
+        .graph-controls {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .graph-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .graph-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .zoom-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .zoom-slider {
+            width: 150px;
+        }
+
+        .graph-canvas {
+            width: 100%;
+            height: 400px;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        /* ===== UNIT CONVERTER ===== */
+        .converter-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .converter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .converter-input {
+            flex: 1;
+            min-width: 150px;
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .converter-select {
+            padding: 0.75rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .converter-result {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 1.25rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 0.5rem 1rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-tab:hover, .category-tab.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* ===== JSON FORMATTER ===== */
+        .json-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            min-height: 400px;
+        }
+
+        .json-input, .json-output {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 300px;
+            color: var(--text-primary);
+        }
+
+        .json-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .json-output {
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .json-key { color: #9cdcfe; }
+        .json-string { color: #ce9178; }
+        .json-number { color: #b5cea8; }
+        .json-boolean { color: #569cd6; }
+        .json-null { color: #569cd6; }
+        .json-error { color: #f44336; }
+
+        .json-controls {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--accent);
+        }
+
+        /* ===== TEXT ANALYZER ===== */
+        .analyzer-container {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .analyzer-input {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 200px;
+            color: var(--text-primary);
+        }
+
+        .analyzer-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .word-freq {
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .word-freq-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .word-tag {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            margin: 0.25rem;
+            font-size: 0.85rem;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                height: calc(100vh - 60px);
+                z-index: 99;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .workspace {
+                padding: 1rem;
+            }
+
+            .json-container {
+                grid-template-columns: 1fr;
+            }
+
+            .graph-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .converter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .converter-input, .converter-select {
+                width: 100%;
+            }
+
+            header {
+                padding: 1rem;
+            }
+
+            .header-nav {
+                display: none;
+            }
+        }
+
+        /* ===== SCROLLBAR STYLING ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="logo">
+            <span>🔧</span>
+            <span>MultiTool App</span>
+        </div>
+        <nav class="header-nav">
+            <a href="#" onclick="showModule('calculator')">Calculator</a>
+            <a href="#" onclick="showModule('graph')">Graph</a>
+            <a href="#" onclick="showModule('converter')">Converter</a>
+            <a href="#" onclick="showModule('json')">JSON</a>
+            <a href="#" onclick="showModule('text')">Text</a>
+        </nav>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    </header>
+
+    <!-- ===== MAIN CONTAINER ===== -->
+    <div class="main-container">
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Tools</div>
+            </div>
+            <nav>
+                <div class="nav-item active" onclick="showModule('calculator')" data-module="calculator">
+                    <span class="nav-icon">🔢</span>
+                    <span class="nav-text">Calculator</span>
+                </div>
+                <div class="nav-item" onclick="showModule('graph')" data-module="graph">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Graph Plotter</span>
+                </div>
+                <div class="nav-item" onclick="showModule('converter')" data-module="converter">
+                    <span class="nav-icon">⚖️</span>
+                    <span class="nav-text">Unit Converter</span>
+                </div>
+                <div class="nav-item" onclick="showModule('json')" data-module="json">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">JSON Formatter</span>
+                </div>
+                <div class="nav-item" onclick="showModule('text')" data-module="text">
+                    <span class="nav-icon">📄</span>
+                    <span class="nav-text">Text Analyzer</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- ===== WORKSPACE ===== -->
+        <main class="workspace">
+            <!-- CALCULATOR MODULE -->
+            <div class="module active" id="calculator">
+                <div class="module-header">
+                    <h1 class="module-title">Scientific Calculator</h1>
+                    <p class="module-desc">Perform mathematical calculations with keyboard support</p>
+                </div>
+                <div class="card calculator-container">
+                    <div class="calc-display" id="calcDisplay">0</div>
+                    <div class="calc-buttons">
+                        <button class="calc-btn" onclick="calcClear()">C</button>
+                        <button class="calc-btn" onclick="calcAppend('(')">(</button>
+                        <button class="calc-btn" onclick="calcAppend(')')">)</button>
+                        <button class="calc-btn operator" onclick="calcAppend('/')">÷</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                        <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                        <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                        <button class="calc-btn operator" onclick="calcAppend('*')">×</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                        <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                        <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                        <button class="calc-btn operator" onclick="calcAppend('-')">−</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                        <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                        <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                        <button class="calc-btn operator" onclick="calcAppend('+')">+</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('0')">0</button>
+                        <button class="calc-btn" onclick="calcAppend('.')">.</button>
+                        <button class="calc-btn" onclick="calcAppend('%')">%</button>
+                        <button class="calc-btn operator" onclick="calcAppend('^')">^</button>
+                        
+                        <button class="calc-btn wide" onclick="calcBackspace()">⌫</button>
+                        <button class="calc-btn wide operator" onclick="calcEquals()">=</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRAPH PLOTTER MODULE -->
+            <div class="module" id="graph">
+                <div class="module-header">
+                    <h1 class="module-title">Graph Plotter</h1>
+                    <p class="module-desc">Plot mathematical functions in real-time</p>
+                </div>
+                <div class="card">
+                    <div class="graph-controls">
+                        <input type="text" class="graph-input" id="graphInput" placeholder="Enter function (e.g., sin(x), x^2, cos(x))" value="sin(x)">
+                        <div class="zoom-control">
+                            <span>Zoom:</span>
+                            <input type="range" class="zoom-slider" id="zoomSlider" min="10" max="200" value="50">
+                        </div>
+                        <button class="btn" onclick="drawGraph()">Plot</button>
+                    </div>
+                    <canvas class="graph-canvas" id="graphCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- UNIT CONVERTER MODULE -->
+            <div class="module" id="converter">
+                <div class="module-header">
+                    <h1 class="module-title">Unit Converter</h1>
+                    <p class="module-desc">Convert between different units automatically</p>
+                </div>
+                <div class="card converter-container">
+                    <div class="category-tabs">
+                        <button class="category-tab active" onclick="setCategory('length')">Length</button>
+                        <button class="category-tab" onclick="setCategory('weight')">Weight</button>
+                        <button class="category-tab" onclick="setCategory('temperature')">Temperature</button>
+                        <button class="category-tab" onclick="setCategory('speed')">Speed</button>
+                    </div>
+                    <div class="converter-row">
+                        <input type="number" class="converter-input" id="convInput" placeholder="Enter value" value="1">
+                        <select class="converter-select" id="convFrom"></select>
+                        <span style="color: var(--text-secondary);">→</span>
+                        <select class="converter-select" id="convTo"></select>
+                    </div>
+                    <div class="converter-result" id="convResult">Result: 1</div>
+                </div>
+            </div>
+
+            <!-- JSON FORMATTER MODULE -->
+            <div class="module" id="json">
+                <div class="module-header">
+                    <h1 class="module-title">JSON Formatter</h1>
+                    <p class="module-desc">Format, validate, and highlight JSON with syntax highlighting</p>
+                </div>
+                <div class="card">
+                    <div class="json-controls">
+                        <button class="btn" onclick="formatJSON()">Format</button>
+                        <button class="btn btn-secondary" onclick="minifyJSON()">Minify</button>
+                        <button class="btn btn-secondary" onclick="clearJSON()">Clear</button>
+                        <button class="btn btn-secondary" onclick="copyJSON()">Copy</button>
+                    </div>
+                    <div class="json-container">
+                        <textarea class="json-input" id="jsonInput" placeholder="Paste JSON here..."></textarea>
+                        <div class="json-output" id="jsonOutput"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEXT ANALYZER MODULE -->
+            <div class="module" id="text">
+                <div class="module-header">
+                    <h1 class="module-title">Text Analyzer</h1>
+                    <p class="module-desc">Analyze text statistics and word frequency</p>
+                </div>
+                <div class="card analyzer-container">
+                    <textarea class="analyzer-input" id="textInput" placeholder="Paste or type text here..." oninput="analyzeText()"></textarea>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="wordCount">0</div>
+                            <div class="stat-label">Words</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="charCount">0</div>
+                            <div class="stat-label">Characters</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="sentenceCount">0</div>
+                            <div class="stat-label">Sentences</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avgWordLength">0</div>
+                            <div class="stat-label">Avg Word Length</div>
+                        </div>
+                    </div>
+                    <div class="word-freq" id="wordFreq" style="display: none;">
+                        <div class="word-freq-title">Most Frequent Words</div>
+                        <div id="wordFreqList"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>Multi-Tool Web App &copy; 2024 | Built with HTML, CSS & JavaScript</p>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== MODULE NAVIGATION =====
+        function showModule(moduleId) {
+            // Hide all modules
+            document.querySelectorAll('.module').forEach(module => {
+                module.classList.remove('active');
+            });
+            
+            // Show selected module
+            document.getElementById(moduleId).classList.add('active');
+            
+            // Update sidebar navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-module="${moduleId}"]`)?.classList.add('active');
+            
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.remove('open');
+            
+            // Initialize specific module
+            if (moduleId === 'graph') {
+                setTimeout(drawGraph, 100);
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // ===== CALCULATOR =====
+        let calcExpression = '';
+        const calcDisplay = document.getElementById('calcDisplay');
+
+        function calcAppend(value) {
+            if (calcDisplay.textContent === '0' && !isNaN(value)) {
+                calcExpression = value;
+            } else {
+                calcExpression += value;
+            }
+            calcDisplay.textContent = calcExpression || '0';
+        }
+
+        function calcClear() {
+            calcExpression = '';
+            calcDisplay.textContent = '0';
+        }
+
+        function calcBackspace() {
+            calcExpression = calcExpression.slice(0, -1);
+            calcDisplay.textContent = calcExpression || '0';
+        }
+
+        function calcEquals() {
+            try {
+                // Replace ^ with ** for power operation
+                let expression = calcExpression.replace(/\^/g, '**');
+                // Handle modulo - convert 5% to 5/100 for percentage calculation
+                expression = expression.replace(/%/g, '/100');
+                // Safe evaluation using Function constructor
+                const func = new Function('return ' + expression);
+                const result = func();
+                calcDisplay.textContent = Number.isFinite(result) ? result : 'Error';
+                calcExpression = String(result);
+            } catch (e) {
+                calcDisplay.textContent = 'Error';
+            }
+        }
+
+        // Keyboard support for calculator
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('calculator').classList.contains('active')) return;
+            
+            const key = e.key;
+            if (/[0-9\+\-\*\/\(\)\.\^%]/.test(key)) {
+                e.preventDefault();
+                calcAppend(key);
+            } else if (key === 'Enter') {
+                e.preventDefault();
+                calcEquals();
+            } else if (key === 'Backspace') {
+                e.preventDefault();
+                calcBackspace();
+            } else if (key === 'Escape') {
+                e.preventDefault();
+                calcClear();
+            }
+        });
+
+        // ===== GRAPH PLOTTER =====
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+        
+        function resizeCanvas() {
+            const rect = graphCanvas.getBoundingClientRect();
+            graphCanvas.width = rect.width * window.devicePixelRatio;
+            graphCanvas.height = rect.height * window.devicePixelRatio;
+            graphCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+
+        function drawGraph() {
+            const funcStr = document.getElementById('graphInput').value;
+            const zoom = parseInt(document.getElementById('zoomSlider').value);
+            
+            resizeCanvas();
+            const width = graphCanvas.width / window.devicePixelRatio;
+            const height = graphCanvas.height / window.devicePixelRatio;
+            
+            // Clear canvas
+            graphCtx.fillStyle = '#252525';
+            graphCtx.fillRect(0, 0, width, height);
+            
+            // Draw grid
+            graphCtx.strokeStyle = '#333333';
+            graphCtx.lineWidth = 1;
+            const gridSize = zoom / 2;
+            
+            for (let x = width / 2 % gridSize; x < width; x += gridSize) {
+                graphCtx.beginPath();
+                graphCtx.moveTo(x, 0);
+                graphCtx.lineTo(x, height);
+                graphCtx.stroke();
+            }
+            
+            for (let y = height / 2 % gridSize; y < height; y += gridSize) {
+                graphCtx.beginPath();
+                graphCtx.moveTo(0, y);
+                graphCtx.lineTo(width, y);
+                graphCtx.stroke();
+            }
+            
+            // Draw axes
+            graphCtx.strokeStyle = '#4CAF50';
+            graphCtx.lineWidth = 2;
+            
+            // X-axis
+            graphCtx.beginPath();
+            graphCtx.moveTo(0, height / 2);
+            graphCtx.lineTo(width, height / 2);
+            graphCtx.stroke();
+            
+            // Y-axis
+            graphCtx.beginPath();
+            graphCtx.moveTo(width / 2, 0);
+            graphCtx.lineTo(width / 2, height);
+            graphCtx.stroke();
+            
+            // Draw function
+            graphCtx.strokeStyle = '#CE9178';
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            
+            let hasStarted = false;
+            const step = 2;
+            
+            try {
+                // Prepare function string
+                let preparedFunc = funcStr.toLowerCase()
+                    .replace(/sin/g, 'Math.sin')
+                    .replace(/cos/g, 'Math.cos')
+                    .replace(/tan/g, 'Math.tan')
+                    .replace(/sqrt/g, 'Math.sqrt')
+                    .replace(/log/g, 'Math.log')
+                    .replace(/abs/g, 'Math.abs')
+                    .replace(/pi/g, 'Math.PI')
+                    .replace(/e/g, 'Math.E')
+                    .replace(/\^/g, '**');
+                
+                for (let px = 0; px < width; px += step) {
+                    const x = (px - width / 2) / zoom;
+                    
+                    try {
+                        const y = Function('x', `return ${preparedFunc}`)(x);
+                        if (Number.isFinite(y)) {
+                            const py = height / 2 - y * zoom;
+                            if (py >= -100 && py <= height + 100) {
+                                if (!hasStarted) {
+                                    graphCtx.moveTo(px, py);
+                                    hasStarted = true;
+                                } else {
+                                    graphCtx.lineTo(px, py);
+                                }
+                            } else {
+                                hasStarted = false;
+                            }
+                        } else {
+                            hasStarted = false;
+                        }
+                    } catch (e) {
+                        hasStarted = false;
+                    }
+                }
+            } catch (e) {
+                // Invalid function
+            }
+            
+            graphCtx.stroke();
+        }
+
+        document.getElementById('zoomSlider').addEventListener('input', drawGraph);
+        document.getElementById('graphInput').addEventListener('input', drawGraph);
+        window.addEventListener('resize', drawGraph);
+
+        // ===== UNIT CONVERTER =====
+        const conversions = {
+            length: {
+                units: ['m', 'km', 'cm', 'mm', 'inch', 'ft', 'yd', 'mi'],
+                rates: {
+                    'm': 1,
+                    'km': 1000,
+                    'cm': 0.01,
+                    'mm': 0.001,
+                    'inch': 0.0254,
+                    'ft': 0.3048,
+                    'yd': 0.9144,
+                    'mi': 1609.34
+                }
+            },
+            weight: {
+                units: ['kg', 'g', 'mg', 'lb', 'oz', 'ton'],
+                rates: {
+                    'kg': 1,
+                    'g': 0.001,
+                    'mg': 0.000001,
+                    'lb': 0.453592,
+                    'oz': 0.0283495,
+                    'ton': 907.185
+                }
+            },
+            temperature: {
+                units: ['C', 'F', 'K'],
+                convert: (value, from, to) => {
+                    let celsius;
+                    if (from === 'C') celsius = value;
+                    else if (from === 'F') celsius = (value - 32) * 5/9;
+                    else if (from === 'K') celsius = value - 273.15;
+                    
+                    if (to === 'C') return celsius;
+                    else if (to === 'F') return celsius * 9/5 + 32;
+                    else if (to === 'K') return celsius + 273.15;
+                    return value;
+                }
+            },
+            speed: {
+                units: ['km/h', 'm/s', 'mph', 'knot'],
+                rates: {
+                    'km/h': 1,
+                    'm/s': 3.6,
+                    'mph': 1.60934,
+                    'knot': 1.852
+                }
+            }
+        };
+
+        let currentCategory = 'length';
+
+        function setCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            populateUnits();
+            convert();
+        }
+
+        function populateUnits() {
+            const fromSelect = document.getElementById('convFrom');
+            const toSelect = document.getElementById('convTo');
+            const units = conversions[currentCategory].units;
+            
+            fromSelect.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+            toSelect.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+            
+            if (units.length > 1) {
+                toSelect.selectedIndex = 1;
+            }
+        }
+
+        function convert() {
+            const value = parseFloat(document.getElementById('convInput').value) || 0;
+            const from = document.getElementById('convFrom').value;
+            const to = document.getElementById('convTo').value;
+            
+            let result;
+            const category = conversions[currentCategory];
+            
+            if (currentCategory === 'temperature') {
+                result = category.convert(value, from, to);
+            } else {
+                const baseValue = value * category.rates[from];
+                result = baseValue / category.rates[to];
+            }
+            
+            document.getElementById('convResult').textContent = `Result: ${result.toFixed(6).replace(/\.?0+$/, '')}`;
+        }
+
+        document.getElementById('convInput').addEventListener('input', convert);
+        document.getElementById('convFrom').addEventListener('change', convert);
+        document.getElementById('convTo').addEventListener('change', convert);
+
+        // ===== JSON FORMATTER =====
+        function formatJSON() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const output = document.getElementById('jsonOutput');
+            
+            if (!input) {
+                output.innerHTML = '<span class="json-error">Please enter JSON to format</span>';
+                return;
+            }
+            
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, 2);
+                output.innerHTML = syntaxHighlightJSON(formatted);
+            } catch (e) {
+                output.innerHTML = `<span class="json-error">Error: ${e.message}</span>`;
+            }
+        }
+
+        function minifyJSON() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const output = document.getElementById('jsonOutput');
+            
+            if (!input) return;
+            
+            try {
+                const parsed = JSON.parse(input);
+                const minified = JSON.stringify(parsed);
+                document.getElementById('jsonInput').value = minified;
+                output.innerHTML = syntaxHighlightJSON(minified);
+            } catch (e) {
+                output.innerHTML = `<span class="json-error">Error: ${e.message}</span>`;
+            }
+        }
+
+        function clearJSON() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('jsonOutput').innerHTML = '';
+        }
+
+        function copyJSON() {
+            const output = document.getElementById('jsonOutput').textContent;
+            if (output) {
+                navigator.clipboard.writeText(output).then(() => {
+                    alert('Copied to clipboard!');
+                });
+            }
+        }
+
+        function syntaxHighlightJSON(json) {
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                        match = match.slice(0, -1) + '</span>:';
+                        return `<span class="${cls}">${match}`;
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return `<span class="${cls}">${match}</span>`;
+            });
+        }
+
+        // ===== TEXT ANALYZER =====
+        function analyzeText() {
+            const text = document.getElementById('textInput').value;
+            
+            // Word count
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+            const wordCount = words.length;
+            
+            // Character count
+            const charCount = text.length;
+            
+            // Sentence count
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            const sentenceCount = sentences.length;
+            
+            // Average word length
+            const avgWordLength = wordCount > 0 
+                ? (words.reduce((sum, w) => sum + w.length, 0) / wordCount).toFixed(1) 
+                : 0;
+            
+            // Update stats
+            document.getElementById('wordCount').textContent = wordCount;
+            document.getElementById('charCount').textContent = charCount;
+            document.getElementById('sentenceCount').textContent = sentenceCount;
+            document.getElementById('avgWordLength').textContent = avgWordLength;
+            
+            // Word frequency
+            const freq = {};
+            words.forEach(word => {
+                const clean = word.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (clean.length > 2) {
+                    freq[clean] = (freq[clean] || 0) + 1;
+                }
+            });
+            
+            const sorted = Object.entries(freq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+            
+            const freqDiv = document.getElementById('wordFreq');
+            const freqList = document.getElementById('wordFreqList');
+            
+            if (sorted.length > 0) {
+                freqList.innerHTML = sorted.map(([word, count]) => 
+                    `<span class="word-tag">${word} (${count})</span>`
+                ).join('');
+                freqDiv.style.display = 'block';
+            } else {
+                freqDiv.style.display = 'none';
+            }
+        }
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', () => {
+            populateUnits();
+            convert();
+        });
+    </script>
+</body>
+</html>
